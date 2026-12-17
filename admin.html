@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการผลการแข่งขัน | กีฬาชาติตระการสัมพันธ์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        purple: {
+                            50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe',
+                            400: '#c084fc', 500: '#a855f7', 600: '#9333ea', 700: '#7e22ce',
+                            800: '#6b21a8', 900: '#581c87', 950: '#3b0764',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Sarabun', sans-serif; }
+    </style>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-purple-50 text-gray-800">
+    <!-- Navbar -->
+    <nav class="bg-purple-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-3">
+                <a href="index.html" class="flex items-center space-x-3">
+                    <img src="logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover border-2 border-white">
+                    <div>
+                        <h1 class="text-lg font-bold leading-tight">กีฬาชาติตระการสัมพันธ์</h1>
+                        <p class="text-xs text-purple-200">ระบบจัดการผลการแข่งขัน</p>
+                    </div>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <span id="userInfo" class="hidden items-center space-x-2 text-sm">
+                        <i class="fas fa-user-shield"></i>
+                        <span id="usernameDisplay"></span>
+                    </span>
+                    <a href="index.html" class="hover:text-purple-300 text-sm"><i class="fas fa-home mr-1"></i>หน้าแรก</a>
+                    <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded-full text-sm">
+                        <i class="fas fa-sign-out-alt mr-1"></i>ออกจากระบบ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Auth Guard Message -->
+    <div id="authGuard" class="hidden min-h-screen flex items-center justify-center">
+        <div class="bg-white rounded-2xl shadow-xl p-10 text-center max-w-md">
+            <i class="fas fa-lock text-5xl text-purple-600 mb-4"></i>
+            <h2 class="text-2xl font-bold text-purple-900 mb-2">ต้องเข้าสู่ระบบก่อน</h2>
+            <p class="text-gray-600 mb-6">หน้านี้สำหรับเจ้าหน้าที่และผู้ดูแลระบบเท่านั้น</p>
+            <a href="login.html" class="bg-purple-700 text-white px-6 py-3 rounded-full hover:bg-purple-600 transition">
+                ไปหน้าเข้าสู่ระบบ
+            </a>
+        </div>
+    </div>
+
+    <!-- Admin Content -->
+    <div id="adminContent" class="hidden">
+        <!-- Header -->
+        <section class="bg-gradient-to-r from-purple-800 to-purple-600 text-white py-8">
+            <div class="container mx-auto px-4">
+                <h1 class="text-3xl font-bold"><i class="fas fa-cogs mr-3"></i>จัดการผลการแข่งขัน</h1>
+                <p class="text-purple-200 mt-1">เพิ่ม แก้ไข หรือลบผลการแข่งขัน และอัปเดตตารางเหรียญ</p>
+            </div>
+        </section>
+
+        <div class="container mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Add / Edit Form -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-24">
+                        <h2 class="text-xl font-bold text-purple-900 mb-4" id="formTitle">
+                            <i class="fas fa-plus-circle mr-2"></i>เพิ่มผลการแข่งขัน
+                        </h2>
+                        <form id="resultForm" onsubmit="return false;">
+                            <input type="hidden" id="editId">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">ชนิดกีฬา</label>
+                                    <select id="sport" class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                        <option value="football">ฟุตบอล</option>
+                                        <option value="volleyball">วอลเลย์บอล</option>
+                                        <option value="takraw">ตะกร้อ</option>
+                                        <option value="petanque">เปตอง</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">รอบการแข่งขัน</label>
+                                    <input type="text" id="round" placeholder="เช่น รอบคัดเลือก, รอบรองชนะเลิศ"
+                                        class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">ทีม A / ผู้เล่น A</label>
+                                    <input type="text" id="teamA" required placeholder="ชื่อทีมหรือผู้เล่น"
+                                        class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">ทีม B / ผู้เล่น B</label>
+                                    <input type="text" id="teamB" required placeholder="ชื่อทีมหรือผู้เล่น"
+                                        class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">คะแนน A</label>
+                                        <input type="text" id="scoreA" required placeholder="เช่น 3 หรือ 15-12, 15-10"
+                                            class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">คะแนน B</label>
+                                        <input type="text" id="scoreB" placeholder="เช่น 1 (ตะกร้อเว้นว่างได้)"
+                                            class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">วันที่</label>
+                                    <input type="text" id="date" placeholder="เช่น 16 ธ.ค. 2569"
+                                        class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">หมายเหตุ (ถ้ามี)</label>
+                                    <input type="text" id="note" placeholder="เช่น ชนะจุดโทษ 4-3"
+                                        class="w-full border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                </div>
+                                <div class="flex gap-2 pt-2">
+                                    <button onclick="submitResult()" class="flex-1 bg-purple-700 hover:bg-purple-600 text-white font-semibold py-2.5 rounded-lg transition">
+                                        <i class="fas fa-save mr-1"></i> <span id="submitBtnText">บันทึก</span>
+                                    </button>
+                                    <button onclick="resetForm()" type="button" class="px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg transition">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Quick Medal Update -->
+                        <div class="mt-8 pt-6 border-t border-purple-100">
+                            <h3 class="font-bold text-purple-900 mb-3"><i class="fas fa-medal mr-2"></i>อัปเดตเหรียญด่วน</h3>
+                            <div class="space-y-2">
+                                <input type="text" id="medalTeam" placeholder="ชื่อทีม" class="w-full border border-purple-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <div class="flex gap-2">
+                                    <button onclick="addMedal('gold')" class="flex-1 bg-yellow-500 hover:bg-yellow-400 text-white text-sm py-2 rounded-lg">🥇 ทอง</button>
+                                    <button onclick="addMedal('silver')" class="flex-1 bg-gray-400 hover:bg-gray-300 text-white text-sm py-2 rounded-lg">🥈 เงิน</button>
+                                    <button onclick="addMedal('bronze')" class="flex-1 bg-orange-500 hover:bg-orange-400 text-white text-sm py-2 rounded-lg">🥉 ทองแดง</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results List -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Live Standings Preview -->
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white px-6 py-3 flex justify-between items-center">
+                            <h2 class="text-lg font-bold"><i class="fas fa-trophy mr-2"></i>ตารางเหรียญรางวัล (อัปเดตสด)</h2>
+                            <span class="text-xs bg-white/20 px-2 py-1 rounded-full" id="lastUpdate">อัปเดตล่าสุด: ตอนนี้</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-purple-100">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left">อันดับ</th>
+                                        <th class="px-4 py-2 text-left">ทีม</th>
+                                        <th class="px-4 py-2 text-center">🥇</th>
+                                        <th class="px-4 py-2 text-center">🥈</th>
+                                        <th class="px-4 py-2 text-center">🥉</th>
+                                        <th class="px-4 py-2 text-center">รวม</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="standingsBody" class="divide-y"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Results Table -->
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="bg-purple-800 text-white px-6 py-3 flex justify-between items-center">
+                            <h2 class="text-lg font-bold"><i class="fas fa-list mr-2"></i>รายการผลการแข่งขันทั้งหมด</h2>
+                            <span class="text-sm bg-purple-600 px-3 py-1 rounded-full" id="resultCount">0 รายการ</span>
+                        </div>
+                        <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-purple-50 sticky top-0">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left">กีฬา</th>
+                                        <th class="px-4 py-3 text-left">คู่แข่งขัน</th>
+                                        <th class="px-4 py-3 text-center">ผล</th>
+                                        <th class="px-4 py-3 text-left">วันที่</th>
+                                        <th class="px-4 py-3 text-center">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsBody" class="divide-y"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-6 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fas fa-check-circle mr-2"></i><span id="toastMsg">บันทึกสำเร็จ</span>
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script src="data.js"></script>
+    <script src="auth.js"></script>
+    
+    <script>
+        // Auth Guard
+        const userData = localStorage.getItem('loggedInUser');
+        if (!userData) {
+            document.getElementById('authGuard').classList.remove('hidden');
+        } else {
+            document.getElementById('adminContent').classList.remove('hidden');
+            const user = JSON.parse(userData);
+            document.getElementById('userInfo').classList.remove('hidden');
+            document.getElementById('userInfo').classList.add('flex');
+            document.getElementById('usernameDisplay').textContent = user.username + ' (' + user.role + ')';
+            loadData();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2500);
+        }
+
+        async function loadData() {
+            await renderResults();
+            await renderStandings();
+        }
+
+        async function renderResults() {
+            const results = await getResults();
+            const tbody = document.getElementById('resultsBody');
+            document.getElementById('resultCount').textContent = results.length + ' รายการ';
+            tbody.innerHTML = results.map(r => `
+                <tr class="hover:bg-purple-50">
+                    <td class="px-4 py-3">
+                        <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">${r.sportName}</span>
+                        <div class="text-xs text-gray-500 mt-1">${r.round || ''}</div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="font-medium">${r.teamA}</div>
+                        <div class="text-gray-500 text-xs">vs ${r.teamB}</div>
+                        ${r.note ? `<div class="text-xs text-orange-600 mt-1">${r.note}</div>` : ''}
+                    </td>
+                    <td class="px-4 py-3 text-center font-bold text-purple-700 text-base">${formatScore(r)}</td>
+                    <td class="px-4 py-3 text-gray-600">${r.date || '-'}</td>
+                    <td class="px-4 py-3 text-center space-x-1">
+                        <button onclick="editResult(${r.id})" class="text-blue-600 hover:text-blue-800 p-1" title="แก้ไข">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="removeResult(${r.id})" class="text-red-500 hover:text-red-700 p-1" title="ลบ">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function renderStandings() {
+            const standings = await getStandings();
+            const tbody = document.getElementById('standingsBody');
+            tbody.innerHTML = standings.map(s => `
+                <tr class="hover:bg-purple-50">
+                    <td class="px-4 py-2 font-bold text-purple-700">${s.rank}</td>
+                    <td class="px-4 py-2 font-medium">${s.team}</td>
+                    <td class="px-4 py-2 text-center font-bold text-yellow-600">${s.gold}</td>
+                    <td class="px-4 py-2 text-center font-bold text-gray-500">${s.silver}</td>
+                    <td class="px-4 py-2 text-center font-bold text-orange-600">${s.bronze}</td>
+                    <td class="px-4 py-2 text-center font-bold">${s.gold + s.silver + s.bronze}</td>
+                </tr>
+            `).join('');
+            document.getElementById('lastUpdate').textContent = 'อัปเดตล่าสุด: ' + new Date().toLocaleTimeString('th-TH');
+        }
+
+        async function submitResult() {
+            const sportMap = { football: 'ฟุตบอล', volleyball: 'วอลเลย์บอล', takraw: 'ตะกร้อ', petanque: 'เปตอง' };
+            const data = {
+                sport: document.getElementById('sport').value,
+                sportName: sportMap[document.getElementById('sport').value],
+                teamA: document.getElementById('teamA').value.trim(),
+                teamB: document.getElementById('teamB').value.trim(),
+                scoreA: document.getElementById('scoreA').value.trim(),
+                scoreB: document.getElementById('scoreB').value.trim(),
+                date: document.getElementById('date').value.trim() || new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }).replace('ค.ศ.', 'พ.ศ.'),
+                round: document.getElementById('round').value.trim(),
+                note: document.getElementById('note').value.trim(),
+                status: 'เสร็จสิ้น'
+            };
+
+            if (!data.teamA || !data.teamB || !data.scoreA) {
+                showToast('กรุณากรอกข้อมูลให้ครบ');
+                return;
+            }
+
+            const editId = document.getElementById('editId').value;
+            if (editId) {
+                await updateResult(editId, data);
+                showToast('แก้ไขผลสำเร็จ');
+            } else {
+                await addResult(data);
+                showToast('เพิ่มผลสำเร็จ');
+            }
+            resetForm();
+            await loadData();
+        }
+
+        async function editResult(id) {
+            const results = await getResults();
+            const r = results.find(x => x.id == id);
+            if (!r) return;
+            document.getElementById('editId').value = r.id;
+            document.getElementById('sport').value = r.sport;
+            document.getElementById('round').value = r.round || '';
+            document.getElementById('teamA').value = r.teamA;
+            document.getElementById('teamB').value = r.teamB;
+            document.getElementById('scoreA').value = r.scoreA;
+            document.getElementById('scoreB').value = r.scoreB || '';
+            document.getElementById('date').value = r.date || '';
+            document.getElementById('note').value = r.note || '';
+            document.getElementById('formTitle').innerHTML = '<i class="fas fa-edit mr-2"></i>แก้ไขผลการแข่งขัน';
+            document.getElementById('submitBtnText').textContent = 'อัปเดต';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function removeResult(id) {
+            if (confirm('ต้องการลบผลการแข่งขันนี้ใช่หรือไม่?')) {
+                await deleteResult(id);
+                showToast('ลบผลสำเร็จ');
+                await loadData();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('editId').value = '';
+            document.getElementById('resultForm').reset();
+            document.getElementById('formTitle').innerHTML = '<i class="fas fa-plus-circle mr-2"></i>เพิ่มผลการแข่งขัน';
+            document.getElementById('submitBtnText').textContent = 'บันทึก';
+        }
+
+        async function addMedal(type) {
+            const team = document.getElementById('medalTeam').value.trim();
+            if (!team) {
+                showToast('กรุณาระบุชื่อทีม');
+                return;
+            }
+            await updateStanding(team, type);
+            document.getElementById('medalTeam').value = '';
+            showToast('เพิ่มเหรียญ' + (type === 'gold' ? 'ทอง' : type === 'silver' ? 'เงิน' : 'ทองแดง') + ' ให้ ' + team);
+            await renderStandings();
+        }
+
+        // Listen for storage changes (real-time across tabs)
+        window.addEventListener('storage', () => {
+            loadData();
+        });
+    </script>
+</body>
+</html>
