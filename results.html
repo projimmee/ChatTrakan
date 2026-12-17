@@ -73,8 +73,9 @@
                 <button onclick="filterResults('all')" class="filter-btn active bg-purple-700 text-white px-5 py-2 rounded-full font-medium transition">ทั้งหมด</button>
                 <button onclick="filterResults('football')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">ฟุตบอล</button>
                 <button onclick="filterResults('volleyball')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">วอลเลย์บอล</button>
-                <button onclick="filterResults('takraw')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">ตะกร้อ</button>
                 <button onclick="filterResults('petanque')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">เปตอง</button>
+                <button onclick="filterResults('rowing')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">พายเรือ</button>
+                <button onclick="filterResults('triathlon')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">ไตรกีฬา</button>
             </div>
             <div id="resultsContainer" class="space-y-6"></div>
         </div>
@@ -112,7 +113,7 @@
         async function renderResults() {
             const results = await getResults();
             const filtered = currentFilter === 'all' ? results : results.filter(r => r.sport === currentFilter);
-            const sportIcons = { football: 'fa-futbol', volleyball: 'fa-volleyball', takraw: 'fa-circle', petanque: 'fa-bowling-ball' };
+            const sportIcons = { football: 'fa-futbol', volleyball: 'fa-volleyball', petanque: 'fa-bowling-ball', rowing: 'fa-ship', triathlon: 'fa-person-swimming' };
             const grouped = {};
             filtered.forEach(r => {
                 if (!grouped[r.sport]) grouped[r.sport] = [];

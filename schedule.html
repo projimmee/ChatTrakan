@@ -85,8 +85,9 @@
                 <button onclick="filterSport('all')" class="filter-btn active bg-purple-700 text-white px-5 py-2 rounded-full font-medium transition">ทั้งหมด</button>
                 <button onclick="filterSport('football')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">ฟุตบอล</button>
                 <button onclick="filterSport('volleyball')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">วอลเลย์บอล</button>
-                <button onclick="filterSport('takraw')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">ตะกร้อ</button>
                 <button onclick="filterSport('petanque')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">เปตอง</button>
+                <button onclick="filterSport('rowing')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">พายเรือ</button>
+                <button onclick="filterSport('triathlon')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">ไตรกีฬา</button>
             </div>
 
             <!-- Schedule Table -->
@@ -123,22 +124,13 @@
     <script src="data.js"></script>
     <script src="auth.js"></script>
     <script>
-        const scheduleData = [
-            { date: '16 ธ.ค. 2569', time: '09:00', sport: 'football', sportName: 'ฟุตบอล', match: 'ทีมชาติตระการ A vs ทีมสัมพันธ์ C', venue: 'สนามฟุตบอลกลาง', status: 'กำลังจะแข่ง' },
-            { date: '16 ธ.ค. 2569', time: '11:00', sport: 'volleyball', sportName: 'วอลเลย์บอล', match: 'ทีมม่วง vs ทีมเขียว', venue: 'โรงยิม A', status: 'กำลังจะแข่ง' },
-            { date: '16 ธ.ค. 2569', time: '13:00', sport: 'takraw', sportName: 'ตะกร้อ', match: 'ทีมเหนือ vs ทีมตะวันออก', venue: 'สนามตะกร้อ 1', status: 'กำลังจะแข่ง' },
-            { date: '16 ธ.ค. 2569', time: '14:00', sport: 'petanque', sportName: 'เปตอง', match: 'คู่ A vs คู่ B (ประเภทคู่)', venue: 'ลานเปตอง', status: 'กำลังจะแข่ง' },
-            { date: '16 ธ.ค. 2569', time: '15:30', sport: 'football', sportName: 'ฟุตบอล', match: 'ทีมสัมพันธ์ B vs ทีมชาติตระการ D', venue: 'สนามฟุตบอลกลาง', status: 'กำลังจะแข่ง' },
-            { date: '17 ธ.ค. 2569', time: '09:00', sport: 'volleyball', sportName: 'วอลเลย์บอล', match: 'ทีมทอง vs ทีมน้ำเงิน', venue: 'โรงยิม A', status: 'รอดำเนินการ' },
-            { date: '17 ธ.ค. 2569', time: '10:00', sport: 'takraw', sportName: 'ตะกร้อ', match: 'ทีมใต้ vs ทีมตะวันตก', venue: 'สนามตะกร้อ 2', status: 'รอดำเนินการ' },
-            { date: '17 ธ.ค. 2569', time: '11:00', sport: 'petanque', sportName: 'เปตอง', match: 'เดี่ยวชาย รอบรองชนะเลิศ', venue: 'ลานเปตอง', status: 'รอดำเนินการ' },
-            { date: '17 ธ.ค. 2569', time: '13:00', sport: 'football', sportName: 'ฟุตบอล', match: 'รอบรองชนะเลิศ 1', venue: 'สนามฟุตบอลกลาง', status: 'รอดำเนินการ' },
-            { date: '17 ธ.ค. 2569', time: '15:00', sport: 'volleyball', sportName: 'วอลเลย์บอล', match: 'รอบรองชนะเลิศ หญิง', venue: 'โรงยิม B', status: 'รอดำเนินการ' },
-            { date: '18 ธ.ค. 2569', time: '09:00', sport: 'petanque', sportName: 'เปตอง', match: 'ชิงชนะเลิศ ประเภททีม', venue: 'ลานเปตอง', status: 'รอดำเนินการ' },
-            { date: '18 ธ.ค. 2569', time: '10:00', sport: 'takraw', sportName: 'ตะกร้อ', match: 'ชิงชนะเลิศ', venue: 'สนามตะกร้อ 1', status: 'รอดำเนินการ' },
-            { date: '18 ธ.ค. 2569', time: '13:00', sport: 'volleyball', sportName: 'วอลเลย์บอล', match: 'ชิงชนะเลิศ ชาย', venue: 'โรงยิม A', status: 'รอดำเนินการ' },
-            { date: '18 ธ.ค. 2569', time: '15:00', sport: 'football', sportName: 'ฟุตบอล', match: 'ชิงชนะเลิศ', venue: 'สนามฟุตบอลกลาง', status: 'รอดำเนินการ' },
-        ];
+        let currentFilter = 'all';
+        let scheduleData = [];
+
+        async function loadScheduleData() {
+            scheduleData = await getSchedule();
+            renderSchedule(currentFilter);
+        }
 
         function renderSchedule(filter = 'all') {
             const tbody = document.getElementById('scheduleBody');
@@ -166,6 +158,7 @@
         }
 
         function filterSport(sport) {
+            currentFilter = sport;
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.remove('bg-purple-700', 'text-white', 'active');
                 btn.classList.add('bg-white', 'text-purple-700', 'border', 'border-purple-300');
@@ -179,8 +172,9 @@
             document.getElementById('mobileMenu').classList.toggle('hidden');
         });
 
-        renderSchedule();
+        loadScheduleData();
         checkAuth();
+        applySiteSettings();
         applySiteSettings();
     </script>
 </body>
