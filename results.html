@@ -3,51 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ผลการแข่งขัน | กีฬาชาติตระการสัมพันธ์</title>
+    <title>ผลการแข่งขัน | กีฬาวันค่ายเจ้าพระยาจักรี</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script>
         tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        purple: {
-                            50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe',
-                            400: '#c084fc', 500: '#a855f7', 600: '#9333ea', 700: '#7e22ce',
-                            800: '#6b21a8', 900: '#581c87', 950: '#3b0764',
-                        }
-                    }
-                }
-            }
+            theme: { extend: { colors: {
+                purple: { 50:'#faf5ff',100:'#f3e8ff',200:'#e9d5ff',300:'#d8b4fe',400:'#c084fc',500:'#a855f7',600:'#9333ea',700:'#7e22ce',800:'#6b21a8',900:'#581c87',950:'#3b0764' }
+            }}}
         }
     </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Sarabun', sans-serif; }
     </style>
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-purple-50 text-gray-800">
     <nav class="bg-purple-900 text-white shadow-lg sticky top-0 z-50">
         <div class="container mx-auto px-4">
             <div class="flex justify-between items-center py-3">
                 <a href="index.html" class="flex items-center space-x-3">
-                    <img src="logo.jpg" alt="Logo" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow">
+                    <img data-logo src="logo.jpg" alt="Logo" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow">
                     <div>
-                        <h1 class="text-lg font-bold leading-tight">กีฬาชาติตระการสัมพันธ์</h1>
-                        <p class="text-xs text-purple-200">รายงานผลการแข่งขัน</p>
+                        <h1 class="text-base font-bold leading-tight" data-site-name>กีฬาวันค่ายเจ้าพระยาจักรี</h1>
+                        <p class="text-xs text-purple-200" data-site-subtitle>กองกำกับการตำรวจตระเวนชายแดนที่ 31</p>
                     </div>
                 </a>
                 <div class="hidden md:flex space-x-5 items-center text-sm">
                     <a href="index.html" class="hover:text-purple-300 transition font-medium">หน้าแรก</a>
                     <a href="schedule.html" class="hover:text-purple-300 transition font-medium">ตารางการแข่งขัน</a>
                     <a href="results.html" class="hover:text-purple-300 transition font-medium border-b-2 border-purple-300 pb-0.5">ผลการแข่งขัน</a>
-                    <a href="admin.html" id="adminLink" class="hidden hover:text-purple-300 transition font-medium">
-                        <i class="fas fa-cogs mr-1"></i>จัดการผล
-                    </a>
+                    <a href="admin.html" id="adminLink" class="hidden hover:text-purple-300 transition font-medium"><i class="fas fa-cogs mr-1"></i>จัดการผล</a>
                     <a href="login.html" id="loginLink" class="bg-purple-600 hover:bg-purple-500 px-4 py-2 rounded-full transition font-medium">
                         <i class="fas fa-sign-in-alt mr-1"></i> เข้าสู่ระบบ
                     </a>
@@ -72,13 +61,14 @@
     <section class="bg-gradient-to-r from-purple-800 to-purple-600 text-white py-12">
         <div class="container mx-auto px-4 text-center">
             <h1 class="text-4xl font-bold mb-2"><i class="fas fa-medal mr-3"></i>ผลการแข่งขัน</h1>
-            <p class="text-purple-100">สรุปผลการแข่งขันกีฬาชาติตระการสัมพันธ์ <span class="text-xs bg-white/20 px-2 py-1 rounded-full ml-2" id="liveBadge">● อัปเดตสด</span></p>
+            <p class="text-purple-100"><span data-site-name>กีฬาวันค่ายเจ้าพระยาจักรี</span>
+                <span class="text-xs bg-white/20 px-2 py-1 rounded-full ml-2" id="liveBadge">● อัปเดตสด</span>
+            </p>
         </div>
     </section>
 
     <section class="py-12">
         <div class="container mx-auto px-4 space-y-10">
-            <!-- Filter -->
             <div class="flex flex-wrap justify-center gap-3">
                 <button onclick="filterResults('all')" class="filter-btn active bg-purple-700 text-white px-5 py-2 rounded-full font-medium transition">ทั้งหมด</button>
                 <button onclick="filterResults('football')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">ฟุตบอล</button>
@@ -86,50 +76,25 @@
                 <button onclick="filterResults('takraw')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">ตะกร้อ</button>
                 <button onclick="filterResults('petanque')" class="filter-btn bg-white text-purple-700 border border-purple-300 px-5 py-2 rounded-full font-medium hover:bg-purple-100 transition">เปตอง</button>
             </div>
-
-            <!-- Dynamic Results -->
             <div id="resultsContainer" class="space-y-6"></div>
-
-            <!-- Medal Table -->
-            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
-                <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white px-6 py-4 flex items-center justify-between">
-                    <h2 class="text-2xl font-bold"><i class="fas fa-trophy mr-3"></i>ตารางเหรียญรางวัล</h2>
-                    <span class="text-sm bg-white/20 px-3 py-1 rounded-full" id="standingsUpdate">อัปเดตสด</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full">
-                        <thead class="bg-purple-100">
-                            <tr>
-                                <th class="px-6 py-3 text-left">อันดับ</th>
-                                <th class="px-6 py-3 text-left">ทีม / หน่วยงาน</th>
-                                <th class="px-6 py-3 text-center text-yellow-600">🥇 ทอง</th>
-                                <th class="px-6 py-3 text-center text-gray-400">🥈 เงิน</th>
-                                <th class="px-6 py-3 text-center text-orange-600">🥉 ทองแดง</th>
-                                <th class="px-6 py-3 text-center">รวม</th>
-                            </tr>
-                        </thead>
-                        <tbody id="standingsBody" class="divide-y"></tbody>
-                    </table>
-                </div>
-            </div>
         </div>
     </section>
 
     <footer class="bg-purple-950 text-purple-200 py-10">
         <div class="container mx-auto px-4 text-center">
-            <p class="text-sm">© 2569 กีฬาชาติตระการสัมพันธ์. สงวนลิขสิทธิ์.</p>
+            <p class="text-sm">© 2569 <span data-footer-text>กองกำกับการตำรวจตระเวนชายแดนที่ 31</span></p>
         </div>
     </footer>
 
     <script src="firebase-config.js"></script>
     <script src="data.js"></script>
     <script src="auth.js"></script>
-    
     <script>
         document.getElementById('mobileMenuBtn').addEventListener('click', () => {
             document.getElementById('mobileMenu').classList.toggle('hidden');
         });
         checkAuth();
+        applySiteSettings();
 
         let currentFilter = 'all';
 
@@ -147,21 +112,12 @@
         async function renderResults() {
             const results = await getResults();
             const filtered = currentFilter === 'all' ? results : results.filter(r => r.sport === currentFilter);
-            
-            const sportIcons = {
-                football: 'fa-futbol',
-                volleyball: 'fa-volleyball',
-                takraw: 'fa-circle',
-                petanque: 'fa-bowling-ball'
-            };
-
-            // Group by sport
+            const sportIcons = { football: 'fa-futbol', volleyball: 'fa-volleyball', takraw: 'fa-circle', petanque: 'fa-bowling-ball' };
             const grouped = {};
             filtered.forEach(r => {
                 if (!grouped[r.sport]) grouped[r.sport] = [];
                 grouped[r.sport].push(r);
             });
-
             let html = '';
             for (const [sport, items] of Object.entries(grouped)) {
                 html += `
@@ -177,43 +133,22 @@
                                     <div class="flex-1 min-w-[120px] text-right font-medium">${r.teamA}</div>
                                     <div class="text-center px-4">
                                         <span class="text-xl font-bold text-purple-700">${formatScore(r)}</span>
-                                        ${r.note ? `<div class="text-xs text-orange-600 mt-0.5">${r.note}</div>` : ''}
+                                        ${r.note ? '<div class="text-xs text-orange-600 mt-0.5">' + r.note + '</div>' : ''}
                                         <div class="text-xs text-gray-500 mt-1">${r.round || ''} · ${r.date || ''}</div>
                                     </div>
                                     <div class="flex-1 min-w-[120px] font-medium">${r.teamB}</div>
                                 </div>
                             `).join('')}
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }
             if (!html) html = '<div class="text-center text-gray-500 py-12">ยังไม่มีผลการแข่งขัน</div>';
             document.getElementById('resultsContainer').innerHTML = html;
         }
 
-        async function renderStandings() {
-            const standings = await getStandings();
-            document.getElementById('standingsBody').innerHTML = standings.map(s => `
-                <tr class="hover:bg-purple-50">
-                    <td class="px-6 py-4 font-bold text-purple-700">${s.rank}</td>
-                    <td class="px-6 py-4 font-medium">${s.team}</td>
-                    <td class="px-6 py-4 text-center font-bold text-yellow-600">${s.gold}</td>
-                    <td class="px-6 py-4 text-center font-bold text-gray-500">${s.silver}</td>
-                    <td class="px-6 py-4 text-center font-bold text-orange-600">${s.bronze}</td>
-                    <td class="px-6 py-4 text-center font-bold">${s.gold + s.silver + s.bronze}</td>
-                </tr>
-            `).join('');
-            document.getElementById('standingsUpdate').textContent = 'อัปเดต: ' + new Date().toLocaleTimeString('th-TH');
-        }
-
-        async function refresh() {
-            await renderResults();
-            await renderStandings();
-        }
-
-        refresh();
-        window.addEventListener('storage', refresh);
-        setInterval(refresh, 5000);
+        renderResults();
+        window.addEventListener('storage', renderResults);
+        setInterval(renderResults, 5000);
     </script>
 </body>
 </html>

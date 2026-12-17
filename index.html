@@ -3,29 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>กีฬาชาติตระการสัมพันธ์ | หน้าแรก</title>
+    <title>กีฬาวันค่ายเจ้าพระยาจักรี | หน้าแรก</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script>
         tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        purple: {
-                            50: '#faf5ff', 100: '#f3e8ff', 200: '#e9d5ff', 300: '#d8b4fe',
-                            400: '#c084fc', 500: '#a855f7', 600: '#9333ea', 700: '#7e22ce',
-                            800: '#6b21a8', 900: '#581c87', 950: '#3b0764',
-                        }
-                    }
-                }
-            }
+            theme: { extend: { colors: {
+                purple: { 50:'#faf5ff',100:'#f3e8ff',200:'#e9d5ff',300:'#d8b4fe',400:'#c084fc',500:'#a855f7',600:'#9333ea',700:'#7e22ce',800:'#6b21a8',900:'#581c87',950:'#3b0764' }
+            }}}
         }
     </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Sarabun', sans-serif; }
         .hero-banner {
-            background: linear-gradient(135deg, rgba(59,7,100,0.85) 0%, rgba(126,34,206,0.75) 100%),
+            background: linear-gradient(135deg, rgba(59,7,100,0.88) 0%, rgba(126,34,206,0.78) 100%),
                         url('banner.jpg') center/cover no-repeat;
         }
         .card-hover { transition: all 0.3s ease; }
@@ -35,30 +30,23 @@
             border-radius: 50%; background: linear-gradient(135deg, #a855f7, #7e22ce); color: white; font-size: 1.5rem;
         }
     </style>
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-purple-50 text-gray-800">
-    <!-- Navbar -->
     <nav class="bg-purple-900 text-white shadow-lg sticky top-0 z-50">
         <div class="container mx-auto px-4">
             <div class="flex justify-between items-center py-3">
                 <a href="index.html" class="flex items-center space-x-3">
-                    <img src="logo.jpg" alt="Logo" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow">
+                    <img data-logo src="logo.jpg" alt="Logo" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow">
                     <div>
-                        <h1 class="text-lg font-bold leading-tight">กีฬาชาติตระการสัมพันธ์</h1>
-                        <p class="text-xs text-purple-200">รายงานผลการแข่งขัน</p>
+                        <h1 class="text-base font-bold leading-tight" data-site-name>กีฬาวันค่ายเจ้าพระยาจักรี</h1>
+                        <p class="text-xs text-purple-200" data-site-subtitle>กองกำกับการตำรวจตระเวนชายแดนที่ 31</p>
                     </div>
                 </a>
                 <div class="hidden md:flex space-x-5 items-center text-sm">
                     <a href="index.html" class="hover:text-purple-300 transition font-medium border-b-2 border-purple-300 pb-0.5">หน้าแรก</a>
                     <a href="schedule.html" class="hover:text-purple-300 transition font-medium">ตารางการแข่งขัน</a>
                     <a href="results.html" class="hover:text-purple-300 transition font-medium">ผลการแข่งขัน</a>
-                    <a href="admin.html" id="adminLink" class="hidden hover:text-purple-300 transition font-medium">
-                        <i class="fas fa-cogs mr-1"></i>จัดการผล
-                    </a>
+                    <a href="admin.html" id="adminLink" class="hidden hover:text-purple-300 transition font-medium"><i class="fas fa-cogs mr-1"></i>จัดการผล</a>
                     <a href="login.html" id="loginLink" class="bg-purple-600 hover:bg-purple-500 px-4 py-2 rounded-full transition font-medium">
                         <i class="fas fa-sign-in-alt mr-1"></i> เข้าสู่ระบบ
                     </a>
@@ -80,16 +68,14 @@
         </div>
     </nav>
 
-    <!-- Hero Section with Banner -->
     <section class="hero-banner text-white py-24 md:py-32">
         <div class="container mx-auto px-4 text-center">
-            <img src="logo.jpg" alt="Logo" class="w-24 h-24 rounded-full mx-auto mb-6 border-4 border-white/50 shadow-xl object-cover">
-            <h2 class="text-3xl md:text-4xl font-bold mb-2">ยินดีต้อนรับสู่</h2>
-            <h1 class="text-4xl md:text-6xl font-bold mb-6 drop-shadow-lg">กีฬาชาติตระการสัมพันธ์</h1>
-            <p class="text-lg md:text-xl text-purple-100 mb-8 max-w-2xl mx-auto">
-                เว็บไซต์รายงานผลการแข่งขันกีฬาอย่างเป็นทางการ<br>
-                ฟุตบอล • วอลเลย์บอล • ตะกร้อ • เปตอง
-            </p>
+            <img data-logo src="logo.jpg" alt="Logo" class="w-24 h-24 rounded-full mx-auto mb-6 border-4 border-white/50 shadow-xl object-cover">
+            <h2 class="text-2xl md:text-3xl font-bold mb-2">ยินดีต้อนรับสู่</h2>
+            <h1 class="text-3xl md:text-5xl font-bold mb-3 drop-shadow-lg" data-site-name>กีฬาวันค่ายเจ้าพระยาจักรี</h1>
+            <p class="text-lg md:text-xl text-purple-200 mb-2" data-site-subtitle>กองกำกับการตำรวจตระเวนชายแดนที่ 31</p>
+            <p class="text-base text-purple-100 mb-8 max-w-2xl mx-auto" data-site-tagline>รายงานผลการแข่งขันกีฬาอย่างเป็นทางการ</p>
+            <p class="text-sm text-purple-200 mb-8">ฟุตบอล • วอลเลย์บอล • ตะกร้อ • เปตอง</p>
             <div class="flex flex-wrap justify-center gap-4">
                 <a href="schedule.html" class="bg-white text-purple-800 px-8 py-3 rounded-full font-semibold hover:bg-purple-100 transition shadow-lg">
                     <i class="fas fa-calendar-alt mr-2"></i>ดูตารางการแข่งขัน
@@ -101,12 +87,9 @@
         </div>
     </section>
 
-    <!-- Sports Overview -->
     <section class="py-16">
         <div class="container mx-auto px-4">
-            <h2 class="text-3xl font-bold text-center text-purple-900 mb-12">
-                <i class="fas fa-running mr-2"></i>ชนิดกีฬา
-            </h2>
+            <h2 class="text-3xl font-bold text-center text-purple-900 mb-12"><i class="fas fa-running mr-2"></i>ชนิดกีฬา</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 <div class="bg-white rounded-2xl shadow-lg p-6 text-center card-hover">
                     <div class="sport-icon mx-auto mb-4"><i class="fas fa-futbol"></i></div>
@@ -136,57 +119,26 @@
         </div>
     </section>
 
-    <!-- Latest Results (Dynamic) -->
     <section class="py-16 bg-white">
         <div class="container mx-auto px-4">
-            <h2 class="text-3xl font-bold text-center text-purple-900 mb-4">
-                <i class="fas fa-newspaper mr-2"></i>ผลการแข่งขันล่าสุด
-            </h2>
+            <h2 class="text-3xl font-bold text-center text-purple-900 mb-4"><i class="fas fa-newspaper mr-2"></i>ผลการแข่งขันล่าสุด</h2>
             <p class="text-center text-gray-500 text-sm mb-10">อัปเดตอัตโนมัติเมื่อมีการบันทึกผลใหม่</p>
-            <div id="latestResults" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            </div>
+            <div id="latestResults" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto"></div>
             <div class="text-center mt-8">
-                <a href="results.html" class="inline-block bg-purple-700 text-white px-6 py-3 rounded-full hover:bg-purple-600 transition font-medium">
-                    ดูผลการแข่งขันทั้งหมด
-                </a>
+                <a href="results.html" class="inline-block bg-purple-700 text-white px-6 py-3 rounded-full hover:bg-purple-600 transition font-medium">ดูผลการแข่งขันทั้งหมด</a>
             </div>
         </div>
     </section>
 
-    <!-- Live Standings Preview -->
-    <section class="py-16">
-        <div class="container mx-auto px-4 max-w-3xl">
-            <h2 class="text-3xl font-bold text-center text-purple-900 mb-8">
-                <i class="fas fa-trophy mr-2 text-yellow-500"></i>ตารางเหรียญรางวัล
-            </h2>
-            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
-                <table class="w-full">
-                    <thead class="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white">
-                        <tr>
-                            <th class="px-6 py-3 text-left">อันดับ</th>
-                            <th class="px-6 py-3 text-left">ทีม</th>
-                            <th class="px-6 py-3 text-center">🥇</th>
-                            <th class="px-6 py-3 text-center">🥈</th>
-                            <th class="px-6 py-3 text-center">🥉</th>
-                            <th class="px-6 py-3 text-center">รวม</th>
-                        </tr>
-                    </thead>
-                    <tbody id="standingsPreview" class="divide-y"></tbody>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
     <footer class="bg-purple-950 text-purple-200 py-10">
         <div class="container mx-auto px-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div>
                     <div class="flex items-center space-x-3 mb-3">
-                        <img src="logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
-                        <h3 class="text-white font-bold text-lg">กีฬาชาติตระการสัมพันธ์</h3>
+                        <img data-logo src="logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
+                        <h3 class="text-white font-bold text-lg" data-site-name>กีฬาวันค่ายเจ้าพระยาจักรี</h3>
                     </div>
-                    <p class="text-sm">เว็บไซต์รายงานผลการแข่งขันกีฬาอย่างเป็นทางการ เพื่อส่งเสริมความสามัคคีและความสัมพันธ์อันดี</p>
+                    <p class="text-sm" data-site-subtitle>กองกำกับการตำรวจตระเวนชายแดนที่ 31</p>
                 </div>
                 <div>
                     <h3 class="text-white font-bold text-lg mb-3">เมนู</h3>
@@ -199,12 +151,12 @@
                 </div>
                 <div>
                     <h3 class="text-white font-bold text-lg mb-3">ติดต่อ</h3>
-                    <p class="text-sm"><i class="fas fa-envelope mr-2"></i>info@chatitrakan-sports.th</p>
-                    <p class="text-sm mt-2"><i class="fas fa-phone mr-2"></i>055-XXX-XXXX</p>
+                    <p class="text-sm"><i class="fas fa-envelope mr-2"></i><span data-contact-email>info@bpp31.police.go.th</span></p>
+                    <p class="text-sm mt-2"><i class="fas fa-phone mr-2"></i><span data-contact-phone>055-XXX-XXXX</span></p>
                 </div>
             </div>
             <div class="border-t border-purple-800 mt-8 pt-6 text-center text-sm">
-                © 2569 กีฬาชาติตระการสัมพันธ์. สงวนลิขสิทธิ์.
+                © 2569 <span data-footer-text>กองกำกับการตำรวจตระเวนชายแดนที่ 31</span>
             </div>
         </div>
     </footer>
@@ -212,12 +164,12 @@
     <script src="firebase-config.js"></script>
     <script src="data.js"></script>
     <script src="auth.js"></script>
-    
     <script>
         document.getElementById('mobileMenuBtn').addEventListener('click', () => {
             document.getElementById('mobileMenu').classList.toggle('hidden');
         });
         checkAuth();
+        applySiteSettings();
 
         async function loadLatest() {
             const results = (await getResults()).slice(0, 4);
@@ -232,20 +184,8 @@
                         <span class="text-xl font-bold text-purple-700 mx-2">${formatScore(r)}</span>
                         <span class="font-semibold text-sm">${r.teamB}</span>
                     </div>
-                    ${r.note ? `<p class="text-xs text-orange-600 mt-1 text-center">${r.note}</p>` : ''}
+                    ${r.note ? '<p class="text-xs text-orange-600 mt-1 text-center">' + r.note + '</p>' : ''}
                 </div>
-            `).join('');
-
-            const standings = (await getStandings()).slice(0, 5);
-            document.getElementById('standingsPreview').innerHTML = standings.map(s => `
-                <tr class="hover:bg-purple-50">
-                    <td class="px-6 py-3 font-bold text-purple-700">${s.rank}</td>
-                    <td class="px-6 py-3 font-medium">${s.team}</td>
-                    <td class="px-6 py-3 text-center font-bold text-yellow-600">${s.gold}</td>
-                    <td class="px-6 py-3 text-center font-bold text-gray-500">${s.silver}</td>
-                    <td class="px-6 py-3 text-center font-bold text-orange-600">${s.bronze}</td>
-                    <td class="px-6 py-3 text-center font-bold">${s.gold + s.silver + s.bronze}</td>
-                </tr>
             `).join('');
         }
         loadLatest();
