@@ -21,24 +21,9 @@ const SPORT_LIST = [
     { key: 'triathlon', name: 'ไตรกีฬา', icon: 'fa-person-swimming' }
 ];
 
-const DEFAULT_RESULTS = [
-    { sport: 'football', sportName: 'ฟุตบอล', teamA: 'ทีม A', teamB: 'ทีม B', scoreA: '3', scoreB: '1', date: '15 ธ.ค. 2569', round: 'รอบคัดเลือก', status: 'เสร็จสิ้น', note: '' },
-    { sport: 'volleyball', sportName: 'วอลเลย์บอล', teamA: 'ทีมม่วง', teamB: 'ทีมทอง', scoreA: '2', scoreB: '0', date: '15 ธ.ค. 2569', round: 'รอบคัดเลือก', status: 'เสร็จสิ้น', note: '' },
-    { sport: 'petanque', sportName: 'เปตอง', teamA: 'สมชาย & สมหญิง', teamB: 'วิชัย & มาลี', scoreA: '13', scoreB: '8', date: '14 ธ.ค. 2569', round: 'ประเภทคู่', status: 'เสร็จสิ้น', note: '' },
-    { sport: 'rowing', sportName: 'พายเรือ', teamA: 'ทีมเรือเร็ว', teamB: 'ทีมเรือแข็ง', scoreA: '1', scoreB: '2', date: '14 ธ.ค. 2569', round: 'รอบชิงชนะเลิศ', status: 'เสร็จสิ้น', note: '' },
-    { sport: 'triathlon', sportName: 'ไตรกีฬา', teamA: 'นักกีฬา A', teamB: 'นักกีฬา B', scoreA: '1:25:30', scoreB: '1:28:12', date: '13 ธ.ค. 2569', round: 'บุคคลชาย', status: 'เสร็จสิ้น', note: '' },
-];
+const DEFAULT_RESULTS = [];
 
-const DEFAULT_SCHEDULE = [
-    { date: '16 ธ.ค. 2569', time: '09:00', sport: 'football', sportName: 'ฟุตบอล', match: 'ทีม A vs ทีม C', venue: 'สนามฟุตบอลกลาง', status: 'กำลังจะแข่ง' },
-    { date: '16 ธ.ค. 2569', time: '11:00', sport: 'volleyball', sportName: 'วอลเลย์บอล', match: 'ทีมม่วง vs ทีมเขียว', venue: 'โรงยิม A', status: 'กำลังจะแข่ง' },
-    { date: '16 ธ.ค. 2569', time: '13:00', sport: 'rowing', sportName: 'พายเรือ', match: 'รอบคัดเลือก ทีมเรือเร็ว vs ทีมเรือแข็ง', venue: 'อ่างเก็บน้ำ', status: 'กำลังจะแข่ง' },
-    { date: '16 ธ.ค. 2569', time: '14:00', sport: 'petanque', sportName: 'เปตอง', match: 'คู่ A vs คู่ B', venue: 'ลานเปตอง', status: 'กำลังจะแข่ง' },
-    { date: '17 ธ.ค. 2569', time: '08:00', sport: 'triathlon', sportName: 'ไตรกีฬา', match: 'บุคคลชาย รอบชิง', venue: 'จุดเริ่มต้นริมน้ำ', status: 'รอดำเนินการ' },
-    { date: '17 ธ.ค. 2569', time: '13:00', sport: 'football', sportName: 'ฟุตบอล', match: 'รอบรองชนะเลิศ', venue: 'สนามฟุตบอลกลาง', status: 'รอดำเนินการ' },
-    { date: '18 ธ.ค. 2569', time: '09:00', sport: 'rowing', sportName: 'พายเรือ', match: 'ชิงชนะเลิศ', venue: 'อ่างเก็บน้ำ', status: 'รอดำเนินการ' },
-    { date: '18 ธ.ค. 2569', time: '15:00', sport: 'volleyball', sportName: 'วอลเลย์บอล', match: 'ชิงชนะเลิศ', venue: 'โรงยิม A', status: 'รอดำเนินการ' },
-];
+const DEFAULT_SCHEDULE = [];
 
 function isFirebaseReady() {
     try {

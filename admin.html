@@ -57,6 +57,9 @@
             <div class="container mx-auto px-4">
                 <h1 class="text-3xl font-bold"><i class="fas fa-cogs mr-3"></i>ระบบจัดการ</h1>
                 <p class="text-purple-200 mt-1">จัดการผลการแข่งขัน ตารางการแข่งขัน และตั้งค่าเว็บไซต์</p>
+                <button onclick="clearAllData()" class="mt-4 bg-red-600 hover:bg-red-500 text-white text-sm px-4 py-2 rounded-full transition">
+                    <i class="fas fa-trash-alt mr-1"></i>ล้างข้อมูลการแข่งขันทั้งหมด
+                </button>
             </div>
         </section>
 
@@ -474,6 +477,26 @@
             });
             await applySiteSettings();
             showToast('บันทึกการตั้งค่าสำเร็จ');
+        }
+
+        
+        async function clearAllData() {
+            if (!confirm('ต้องการล้างผลการแข่งขันและตารางการแข่งขันทั้งหมดใช่หรือไม่?\n(การตั้งค่าเว็บไซต์จะไม่ถูกลบ)')) return;
+            if (isFirebaseReady()) {
+                try {
+                    const rSnap = await db.collection('results').get();
+                    const sSnap = await db.collection('schedule').get();
+                    const batch = db.batch();
+                    rSnap.docs.forEach(d => batch.delete(d.ref));
+                    sSnap.docs.forEach(d => batch.delete(d.ref));
+                    await batch.commit();
+                } catch (e) { console.warn(e); }
+            }
+            localStorage.removeItem('sportsResults');
+            localStorage.removeItem('sportsSchedule');
+            showToast('ล้างข้อมูลการแข่งขันทั้งหมดแล้ว');
+            await loadResults();
+            await loadSchedule();
         }
 
         window.addEventListener('storage', () => { loadResults(); loadSchedule(); });
